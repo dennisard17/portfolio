@@ -1,0 +1,25 @@
+# Portfolio of Dennis Ardiansya
+
+## Goal
+Help Australian recruiters see quickly why I fit Product Manager and Business Analyst roles.
+
+## Writing style
+- Australian English, short and simple sentences.
+- No em dashes.
+- Each project story has at most 5 sentences: problem, my role, decision, result.
+
+## Limits
+- Never invent numbers, results, or quotes. Ask me if a fact is missing.
+- Never add patient data, customer data, internal documents, phone numbers, or home addresses.
+
+## Workflow
+- One issue, one branch, one pull request.
+- Never commit to main and never merge. I review and merge.
+- Before opening a pull request, tell me which files changed and how to check them.
+
+## Sound like me, not like AI
+- Write the way I would explain it to a colleague over coffee.
+- Use specific facts from my work instead of general claims.
+- Do not use: passionate, leverage, seamless, cutting-edge, results-driven, spearheaded, "not just X but Y".
+- Do not end a paragraph with a slogan or a summary line.
+- If you are unsure about a word or a sentence, stop and give me 2 or 3 options to choose from. Do not pick for me.
