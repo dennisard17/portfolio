@@ -58,6 +58,12 @@
     .demo-line { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 1rem; font-size: 1rem; }
     .demo-bar { height: 0.75rem; border-radius: 0.375rem; background: #e4e7eb; overflow: hidden; }
     .demo-bar span { display: block; height: 100%; background: #0b5cad; }
+    .demo-filter { display: flex; flex-direction: column; flex: 1 1 8rem; font-size: 1rem; }
+    .demo select:disabled { color: #52606d; border-color: #cbd2d9; }
+    .demo details { border-bottom: 1px solid #cbd2d9; font-size: 1rem; }
+    .demo summary { padding: 0.625rem 0; cursor: pointer; }
+    .demo details table { margin-bottom: 0.75rem; }
+    .demo #more { margin-top: 1rem; }
     .button {
       display: inline-block;
       padding: 0.75rem 1.25rem;
@@ -98,15 +104,21 @@
             <div class="demo-scroll" id="before-table" role="region" aria-label="All data in one table" tabindex="0"></div>
           </div>
           <div id="after" hidden>
+            <div class="demo-row">
+              <label class="demo-filter">Region <select id="region"></select></label>
+              <label class="demo-filter">Health centre <select id="centre"></select></label>
+            </div>
             <div class="demo-row" role="tablist" aria-label="Dashboard tabs">
               <button type="button" role="tab" id="tab-targets" aria-controls="panel-targets" aria-selected="true">Targets</button>
               <button type="button" role="tab" id="tab-detail" aria-controls="panel-detail" aria-selected="false" tabindex="-1">Detailed analysis</button>
+              <button type="button" role="tab" id="tab-children" aria-controls="panel-children" aria-selected="false" tabindex="-1">Children</button>
             </div>
             <div role="tabpanel" id="panel-targets" aria-labelledby="tab-targets" tabindex="0"></div>
-            <div role="tabpanel" id="panel-detail" aria-labelledby="tab-detail" tabindex="0" hidden>
-              <label for="region">Region</label>
-              <select id="region"></select>
-              <div id="detail" aria-live="polite"></div>
+            <div role="tabpanel" id="panel-detail" aria-labelledby="tab-detail" tabindex="0" hidden></div>
+            <div role="tabpanel" id="panel-children" aria-labelledby="tab-children" tabindex="0" hidden>
+              <p class="small" id="children-count" aria-live="polite"></p>
+              <div id="children"></div>
+              <button type="button" id="more">Show more</button>
             </div>
           </div>
         </section>
@@ -148,16 +160,71 @@
             r.given.concat(r.full).map(function (n) { return "<td>" + num(n) + "</td><td>" + pct(n, r.target) + "</td>"; }).join("") + "</tr>";
         }).join("") + "</tbody></table>";
 
-      el("panel-targets").innerHTML = "<ul>" + regions.map(function (r) { return bar(r.name, r.full, r.target); }).join("") + "</ul>";
-
-      var region = el("region");
-      region.innerHTML = regions.map(function (r, i) { return '<option value="' + i + '">' + r.name + "</option>"; }).join("");
-      function showDetail() {
-        var r = regions[region.value];
-        el("detail").innerHTML = "<ul>" + vaccines.map(function (v, i) { return bar(v, r.given[i], r.target); }).join("") + "</ul>";
+      // Make up one record per child, so every total in the "After" view comes from the same list.
+      var children = [];
+      regions.forEach(function (r, ri) {
+        var given = r.given;
+        for (var i = 0; i < r.target; i++) {
+          var born = new Date(2024, i % 12, 1 + i * 7 % 28);
+          children.push({
+            id: "Child " + r.name.slice(-1) + "-" + (i + 1),
+            village: "Village " + (1 + i % 4),
+            region: ri,
+            centre: i < r.full ? i % 3 : [0, 0, 0, 1, 1, 2][i % 6],
+            born: born,
+            has: [i < given[0], i < given[1], i < r.full || (i >= given[3] && i < given[3] + given[2] - r.full), i < given[3]]
+          });
+        }
+      });
+      function isFull(c) { return c.has.every(Boolean); }
+      function centreName(ri, ci) { return "Health centre " + regions[ri].name.slice(-1) + (ci + 1); }
+      function date(d) { return d.toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" }); }
+      function options(first, names) {
+        return '<option value="">' + first + "</option>" + names.map(function (n, i) { return '<option value="' + i + '">' + n + "</option>"; }).join("");
       }
-      region.addEventListener("change", showDetail);
-      showDetail();
+
+      var region = el("region"), centre = el("centre"), shown = 5;
+      function child(c) {
+        var missing = vaccines.filter(function (v, i) { return !c.has[i]; });
+        return "<details><summary><strong>" + c.id + "</strong>, " + c.village + "<br>Missing: " + missing.join(", ") +
+          '</summary><table><tbody><tr><th scope="row">Health centre</th><td>' + centreName(c.region, c.centre) +
+          '</td></tr><tr><th scope="row">Born</th><td>' + date(c.born) + "</td></tr>" + vaccines.map(function (v, i) {
+            var given = new Date(c.born.getFullYear(), c.born.getMonth() + [1, 2, 3, 9][i], c.born.getDate());
+            return '<tr><th scope="row">' + v + "</th><td>" + (c.has[i] ? date(given) : "<strong>No record</strong>") + "</td></tr>";
+          }).join("") + "</tbody></table></details>";
+      }
+      function render() {
+        var ri = region.value, ci = centre.value;
+        var list = children.filter(function (c) { return (ri === "" || c.region === +ri) && (ci === "" || c.centre === +ci); });
+        var groups = ri === "" ? regions.map(function (r, i) { return { name: r.name, key: "region", value: i }; }) :
+          [0, 1, 2].map(function (i) { return { name: centreName(+ri, i), key: "centre", value: i }; });
+        el("panel-targets").innerHTML = "<ul>" + groups.map(function (g) {
+          var group = list.filter(function (c) { return c[g.key] === g.value; });
+          return group.length ? bar(g.name, group.filter(isFull).length, group.length) : "";
+        }).join("") + "</ul>";
+        el("panel-detail").innerHTML = "<ul>" + vaccines.map(function (v, i) {
+          return bar(v, list.filter(function (c) { return c.has[i]; }).length, list.length);
+        }).join("") + "</ul>";
+        var missing = list.filter(function (c) { return !isFull(c); });
+        el("children-count").textContent = num(missing.length) + " children are missing a vaccine";
+        el("children").innerHTML = missing.slice(0, shown).map(child).join("");
+        el("more").hidden = missing.length <= shown;
+      }
+      function resetCentre() {
+        centre.innerHTML = options("All health centres", region.value === "" ? [] : [0, 1, 2].map(function (i) { return centreName(+region.value, i); }));
+        centre.disabled = region.value === "";
+      }
+      region.innerHTML = options("All regions", regions.map(function (r) { return r.name; }));
+      region.addEventListener("change", function () { shown = 5; resetCentre(); render(); });
+      centre.addEventListener("change", function () { shown = 5; render(); });
+      el("more").addEventListener("click", function () {
+        var first = shown;
+        shown += 5;
+        render();
+        el("children").children[first].querySelector("summary").focus();
+      });
+      resetCentre();
+      render();
 
       function showVersion(after) {
         el("before").hidden = after;
@@ -168,7 +235,7 @@
       el("show-before").addEventListener("click", function () { showVersion(false); });
       el("show-after").addEventListener("click", function () { showVersion(true); });
 
-      var tabs = [el("tab-targets"), el("tab-detail")];
+      var tabs = [el("tab-targets"), el("tab-detail"), el("tab-children")];
       function showTab(tab) {
         tabs.forEach(function (t) {
           var on = t === tab;
@@ -182,8 +249,9 @@
         tab.addEventListener("keydown", function (e) {
           if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
           e.preventDefault();
-          showTab(tabs[1 - i]);
-          tabs[1 - i].focus();
+          var next = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
+          showTab(next);
+          next.focus();
         });
       });
 
