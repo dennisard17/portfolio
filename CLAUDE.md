@@ -17,6 +17,8 @@ Help Australian recruiters see quickly why I fit Product Manager and Business An
 - Work in a branch and a pull request by default. If I ask you to commit or push directly to main, stop first: tell me it goes live immediately, and ask me to confirm. Only do it after I say yes in a new message.
 - Never merge pull requests. I review and merge.
 - Before opening a pull request, tell me which files changed and how to check them.
+- When I ask for a change, create the issue, branch, commits, and pull request without waiting for me. Then open the page and give me the pull request link with a short checklist of what to check.
+- If a fact is missing or you are unsure about wording, ask me before opening the pull request.
 
 ## Sound like me, not like AI
 - Write the way I would explain it to a colleague over coffee.
