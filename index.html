@@ -33,6 +33,31 @@
     .small a { color: #0b5cad; }
     .small a:hover { color: #084a8c; }
     .small a:focus-visible { outline: 3px solid #1f2933; outline-offset: 3px; }
+    .demo { margin: 1.5rem 0; padding: 1rem; border: 1px solid #cbd2d9; border-radius: 0.5rem; }
+    .demo[hidden], .demo [hidden] { display: none; }
+    .demo button, .demo select {
+      min-height: 2.75rem;
+      padding: 0.5rem 1rem;
+      border: 1px solid #0b5cad;
+      border-radius: 0.5rem;
+      font: inherit;
+      font-size: 1rem;
+      color: #0b5cad;
+      background: #ffffff;
+    }
+    .demo button { font-weight: 600; cursor: pointer; }
+    .demo button[aria-pressed="true"], .demo button[aria-selected="true"] { color: #ffffff; background: #0b5cad; }
+    .demo :focus-visible { outline: 3px solid #1f2933; outline-offset: 3px; }
+    .demo-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0; }
+    .demo-scroll { overflow-x: auto; }
+    .demo table { width: 100%; border-collapse: collapse; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+    .demo th, .demo td { padding: 0.375rem 0.5rem; border: 1px solid #cbd2d9; text-align: right; white-space: nowrap; }
+    .demo th:first-child { text-align: left; }
+    .demo ul { margin: 0; padding: 0; list-style: none; }
+    .demo li { margin-top: 1rem; }
+    .demo-line { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 1rem; font-size: 1rem; }
+    .demo-bar { height: 0.75rem; border-radius: 0.375rem; background: #e4e7eb; overflow: hidden; }
+    .demo-bar span { display: block; height: 100%; background: #0b5cad; }
     .button {
       display: inline-block;
       padding: 0.75rem 1.25rem;
@@ -63,6 +88,28 @@
         <h3>Making a vaccination dashboard simpler</h3>
         <p class="story">Reported measles cases in Indonesia rose about 32 times between 2021 and 2022, and the government could not easily see which areas needed help first. Health centres kept their own records, some on paper, and the systems were not connected. I was the business analyst and project lead for the dashboard that showed immunisation data in one place.</p>
         <p class="story">When I trained health workers in the regions, they said it was too complicated. We cut their view down to targets and percentages, and gave the detailed analysis its own tab.</p>
+        <section class="demo" id="demo" aria-label="Dashboard demo" hidden>
+          <p class="small">The real dashboard was built by a team. I was the business analyst and project lead. This is a simple demo I made with AI, using made-up data.</p>
+          <div class="demo-row" role="group" aria-label="Dashboard version">
+            <button type="button" id="show-before" aria-pressed="true">Before</button>
+            <button type="button" id="show-after" aria-pressed="false">After</button>
+          </div>
+          <div id="before">
+            <div class="demo-scroll" id="before-table" role="region" aria-label="All data in one table" tabindex="0"></div>
+          </div>
+          <div id="after" hidden>
+            <div class="demo-row" role="tablist" aria-label="Dashboard tabs">
+              <button type="button" role="tab" id="tab-targets" aria-controls="panel-targets" aria-selected="true">Targets</button>
+              <button type="button" role="tab" id="tab-detail" aria-controls="panel-detail" aria-selected="false" tabindex="-1">Detailed analysis</button>
+            </div>
+            <div role="tabpanel" id="panel-targets" aria-labelledby="tab-targets" tabindex="0"></div>
+            <div role="tabpanel" id="panel-detail" aria-labelledby="tab-detail" tabindex="0" hidden>
+              <label for="region">Region</label>
+              <select id="region"></select>
+              <div id="detail" aria-live="polite"></div>
+            </div>
+          </div>
+        </section>
         <figure class="quote">
           <blockquote>"The process was time-consuming and could easily lead to errors"</blockquote>
           <figcaption>UNICEF Indonesia, on paper records in Aceh, 2023</figcaption>
@@ -73,5 +120,75 @@
     </section>
     <a class="button" href="https://www.linkedin.com/in/dennisardiansya/">Connect with me on LinkedIn</a>
   </main>
+  <script>
+    // Dashboard demo. All regions and numbers are made up.
+    (function () {
+      var vaccines = ["BCG", "Polio", "DPT", "Measles"];
+      var regions = [
+        { name: "Region A", target: 1200, given: [1176, 1152, 1140, 1116], full: 1104 },
+        { name: "Region B", target: 950, given: [846, 798, 760, 703], full: 684 },
+        { name: "Region C", target: 1400, given: [1344, 1302, 1274, 1232], full: 1218 },
+        { name: "Region D", target: 800, given: [632, 560, 520, 456], full: 440 },
+        { name: "Region E", target: 1100, given: [1034, 990, 957, 902], full: 891 }
+      ];
+      function el(id) { return document.getElementById(id); }
+      function num(n) { return n.toLocaleString("en-AU"); }
+      function pct(n, target) { return Math.round(n / target * 100) + "%"; }
+      function bar(label, n, target) {
+        return '<li><div class="demo-line"><strong>' + label + "</strong><span>" + num(n) + " of " + num(target) +
+          " children, <strong>" + pct(n, target) + '</strong></span></div><div class="demo-bar" aria-hidden="true"><span style="width: ' +
+          pct(n, target) + '"></span></div></li>';
+      }
+
+      var columns = vaccines.concat("All vaccines");
+      el("before-table").innerHTML = '<table><thead><tr><th scope="col">Region</th><th scope="col">Target</th>' +
+        columns.map(function (c) { return '<th scope="col">' + c + '</th><th scope="col">' + c + " %</th>"; }).join("") +
+        "</tr></thead><tbody>" + regions.map(function (r) {
+          return '<tr><th scope="row">' + r.name + "</th><td>" + num(r.target) + "</td>" +
+            r.given.concat(r.full).map(function (n) { return "<td>" + num(n) + "</td><td>" + pct(n, r.target) + "</td>"; }).join("") + "</tr>";
+        }).join("") + "</tbody></table>";
+
+      el("panel-targets").innerHTML = "<ul>" + regions.map(function (r) { return bar(r.name, r.full, r.target); }).join("") + "</ul>";
+
+      var region = el("region");
+      region.innerHTML = regions.map(function (r, i) { return '<option value="' + i + '">' + r.name + "</option>"; }).join("");
+      function showDetail() {
+        var r = regions[region.value];
+        el("detail").innerHTML = "<ul>" + vaccines.map(function (v, i) { return bar(v, r.given[i], r.target); }).join("") + "</ul>";
+      }
+      region.addEventListener("change", showDetail);
+      showDetail();
+
+      function showVersion(after) {
+        el("before").hidden = after;
+        el("after").hidden = !after;
+        el("show-before").setAttribute("aria-pressed", String(!after));
+        el("show-after").setAttribute("aria-pressed", String(after));
+      }
+      el("show-before").addEventListener("click", function () { showVersion(false); });
+      el("show-after").addEventListener("click", function () { showVersion(true); });
+
+      var tabs = [el("tab-targets"), el("tab-detail")];
+      function showTab(tab) {
+        tabs.forEach(function (t) {
+          var on = t === tab;
+          t.setAttribute("aria-selected", String(on));
+          t.tabIndex = on ? 0 : -1;
+          el(t.getAttribute("aria-controls")).hidden = !on;
+        });
+      }
+      tabs.forEach(function (tab, i) {
+        tab.addEventListener("click", function () { showTab(tab); });
+        tab.addEventListener("keydown", function (e) {
+          if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+          e.preventDefault();
+          showTab(tabs[1 - i]);
+          tabs[1 - i].focus();
+        });
+      });
+
+      el("demo").hidden = false;
+    })();
+  </script>
 </body>
 </html>
