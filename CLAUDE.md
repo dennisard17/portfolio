@@ -14,7 +14,8 @@ Help Australian recruiters see quickly why I fit Product Manager and Business An
 
 ## Workflow
 - One issue, one branch, one pull request.
-- Never commit to main and never merge. I review and merge.
+- Work in a branch and a pull request by default. If I ask you to commit or push directly to main, stop first: tell me it goes live immediately, and ask me to confirm. Only do it after I say yes in a new message.
+- Never merge pull requests. I review and merge.
 - Before opening a pull request, tell me which files changed and how to check them.
 
 ## Sound like me, not like AI
