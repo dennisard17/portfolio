@@ -19,6 +19,7 @@ Help Australian recruiters see quickly why I fit Product Manager and Business An
 - Before opening a pull request, tell me which files changed and how to check them.
 - When I ask for a change, create the issue, branch, commits, and pull request without waiting for me. Then open the page and give me the pull request link with a short checklist of what to check.
 - If a fact is missing or you are unsure about wording, ask me before opening the pull request.
+- After I merge a pull request and the change is live, delete its branch, locally and on GitHub, without asking me. First check that all its commits are in main.
 
 ## Sound like me, not like AI
 - Write the way I would explain it to a colleague over coffee.
