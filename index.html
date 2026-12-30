@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Dennis Ardiansya – Product Manager</title>
-  <meta name="description" content="Dennis Ardiansya, Product Manager based in Melbourne, Australia.">
+  <title>Dennis Ardiansya – Product Manager and Business Analyst</title>
+  <meta name="description" content="Dennis Ardiansya, Product Manager and Business Analyst based in Melbourne, Australia.">
   <style>
     * { box-sizing: border-box; }
     body {
@@ -16,11 +16,14 @@
       color: #1f2933;
       background: #ffffff;
     }
-    main { max-width: 38rem; margin: 0 auto; }
+    main, .opening-inner { max-width: 38rem; margin: 0 auto; }
+    .opening { margin: -4rem -1.5rem 0; padding: 4rem 1.5rem 3rem; background: #eaf2fb; }
+    .headline { margin: 2rem 0 0; font-size: 1.75rem; font-weight: 700; line-height: 1.3; }
+    .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
     h1 { margin: 0 0 0.5rem; font-size: 2.25rem; line-height: 1.2; }
     .role { margin: 0; font-size: 1.25rem; font-weight: 600; }
     .location { margin: 0; color: #52606d; }
-    .intro { margin: 2rem 0; }
+    .intro { margin: 1rem 0 2rem; }
     .work { margin: 3rem 0; }
     h2 { margin: 0 0 1rem; font-size: 1.5rem; line-height: 1.3; }
     h3 { margin: 0 0 0.5rem; font-size: 1.25rem; line-height: 1.3; }
@@ -94,16 +97,27 @@
       text-decoration: none;
     }
     .button:hover { background: #084a8c; }
+    .button-light { color: #0b5cad; background: #ffffff; box-shadow: inset 0 0 0 2px #0b5cad; }
+    .button-light:hover { color: #ffffff; }
     .button:focus-visible { outline: 3px solid #1f2933; outline-offset: 3px; }
   </style>
 </head>
 <body>
+  <header class="opening">
+    <div class="opening-inner">
+      <h1>Dennis Ardiansya</h1>
+      <p class="role">Product Manager and Business Analyst</p>
+      <p class="location">Melbourne, Australia</p>
+      <p class="headline">I fix what isn't working and build what's missing, together with the team.</p>
+      <p class="intro">I have 8+ years of experience across digital banking, government health, and e-commerce in Indonesia. I am now studying a Master of Information Systems at the University of Melbourne.</p>
+      <div class="actions">
+        <a class="button" href="#work">See my work</a>
+        <a class="button button-light" href="https://www.linkedin.com/in/dennisardiansya/">Connect with me on LinkedIn</a>
+      </div>
+    </div>
+  </header>
   <main>
-    <h1>Dennis Ardiansya</h1>
-    <p class="role">Product Manager</p>
-    <p class="location">Melbourne, Australia</p>
-    <p class="intro">I have 8+ years of experience across digital banking, government health, and e-commerce in Indonesia. I am now studying a Master of Information Systems at the University of Melbourne.</p>
-    <section class="work">
+    <section class="work" id="work">
       <h2>Selected work</h2>
       <article>
         <h3>More loan approvals without a new feature</h3>
