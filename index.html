@@ -64,6 +64,18 @@
     .demo summary { padding: 0.625rem 0; cursor: pointer; }
     .demo details table { margin-bottom: 0.75rem; }
     .demo #more { margin-top: 1rem; }
+    .flow { display: block; width: 100%; max-width: 27rem; margin: 1.5rem auto; font-size: 15px; }
+    .flow text { fill: #1f2933; text-anchor: middle; }
+    .flow .flow-lane { font-weight: 700; }
+    .flow .flow-me rect { fill: #0b5cad; }
+    .flow .flow-me text { fill: #ffffff; font-weight: 600; }
+    .flow .flow-ai rect { fill: #ffffff; stroke: #0b5cad; stroke-width: 2; }
+    .flow .flow-ai text { font-weight: 600; }
+    .flow .flow-rules rect { fill: #ffffff; stroke: #52606d; stroke-dasharray: 5 4; }
+    .flow-line { fill: none; stroke: #52606d; stroke-width: 2; marker-end: url(#arrow); }
+    .flow-dash { stroke-dasharray: 5 4; }
+    .flow marker path { fill: #52606d; }
+    .flow-gap { fill: #ffffff; }
     .button {
       display: inline-block;
       padding: 0.75rem 1.25rem;
@@ -132,8 +144,34 @@
     </section>
     <section class="work">
       <h2>How I built this with AI</h2>
-      <p class="story">I built this site with Claude Code. I decide what to add and why, and Claude writes the code and opens a pull request on GitHub. I check the page, ask for changes, and merge it myself. Claude follows rules I keep in one file, such as never inventing numbers and never adding patient data. I also merged a typo on purpose and then reverted it, to practise undoing a mistake.</p>
-      <p class="story small">Links: <a href="https://github.com/dennisard17/portfolio">Site code</a>, <a href="https://github.com/dennisard17/portfolio/blob/main/CLAUDE.md">Rules for Claude</a>, <a href="https://github.com/dennisard17/portfolio/pull/6">Reverted typo</a></p>
+      <p>I built this site with Claude Code.</p>
+      <svg class="flow" viewBox="0 0 340 405" role="img" aria-labelledby="flow-title flow-desc">
+        <title id="flow-title">How I work with Claude</title>
+        <desc id="flow-desc">I decide what to add and why. Claude writes the code, following rules I keep in one file, and opens a pull request on GitHub. I check the page. If I ask for changes, Claude goes back to the code. Then I merge it myself.</desc>
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z"/></marker>
+        </defs>
+        <g aria-hidden="true">
+          <text class="flow-lane" x="80" y="16">Me</text>
+          <text class="flow-lane" x="260" y="16">Claude</text>
+          <path class="flow-line" d="M155 55H260V109"/>
+          <path class="flow-line flow-dash" d="M155 125H184"/>
+          <path class="flow-line" d="M260 160V189"/>
+          <path class="flow-line" d="M260 240V295H156"/>
+          <path class="flow-line" d="M80 270V175H170V148H184"/>
+          <path class="flow-line" d="M80 320V349"/>
+          <rect class="flow-gap" x="45" y="197" width="70" height="44"/>
+          <text x="80" y="215">Ask for</text><text x="80" y="233">changes</text>
+          <g class="flow-me"><rect x="5" y="30" width="150" height="50" rx="8"/><text x="80" y="51">Decide what to</text><text x="80" y="69">add and why</text></g>
+          <g class="flow-rules"><rect x="5" y="110" width="150" height="50" rx="8"/><text x="80" y="131">Rules I keep</text><text x="80" y="149">in one file</text></g>
+          <g class="flow-ai"><rect x="185" y="110" width="150" height="50" rx="8"/><text x="260" y="140">Write the code</text></g>
+          <g class="flow-ai"><rect x="185" y="190" width="150" height="50" rx="8"/><text x="260" y="211">Open a pull</text><text x="260" y="229">request on GitHub</text></g>
+          <g class="flow-me"><rect x="5" y="270" width="150" height="50" rx="8"/><text x="80" y="300">Check the page</text></g>
+          <g class="flow-me"><rect x="5" y="350" width="150" height="50" rx="8"/><text x="80" y="380">Merge it myself</text></g>
+        </g>
+      </svg>
+      <p class="small">I also merged a typo on purpose and then reverted it, to practise undoing a mistake.</p>
+      <p class="small">Links: <a href="https://github.com/dennisard17/portfolio">Site code</a>, <a href="https://github.com/dennisard17/portfolio/blob/main/CLAUDE.md">Rules for Claude</a>, <a href="https://github.com/dennisard17/portfolio/pull/6">Reverted typo</a></p>
     </section>
     <a class="button" href="https://www.linkedin.com/in/dennisardiansya/">Connect with me on LinkedIn</a>
   </main>
